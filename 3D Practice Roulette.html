@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Practice Roulette</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e9eef0;--surf:#f8fafb;--ink:#16232c;--mut:#5b6b75;--acc:#2f5bd8;--accink:#fff;--line:#c9d4da;--lock:#0f8a6d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181e;--surf:#18232b;--ink:#e6edf1;--mut:#93a3ad;--acc:#7ea2ff;--accink:#0c1420;--line:#2b3a45;--lock:#3fd0a8}}
+:root[data-theme="dark"]{--bg:#10181e;--surf:#18232b;--ink:#e6edf1;--mut:#93a3ad;--acc:#7ea2ff;--accink:#0c1420;--line:#2b3a45;--lock:#3fd0a8}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px;font-weight:800;letter-spacing:-.02em}
+p.sub{color:var(--mut);margin:0 0 18px;max-width:60ch}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:8px;padding:8px 14px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600;padding:12px 22px;font-size:17px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.bar label{color:var(--mut);font-size:14px;display:flex;gap:6px;align-items:center}
+.hero{background:var(--surf);border:2px solid var(--ink);border-radius:14px;padding:18px 18px 16px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.hero .k{color:var(--mut);font-size:14px}
+.hero .v{font-size:clamp(28px,7vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start;min-height:78px}
+.card .k{color:var(--mut);font-size:13px}
+.card .v{font-weight:600;font-size:18px;line-height:1.25}
+.card.skip{background:transparent;border-style:dashed;opacity:.55}
+.card.skip .v{font-weight:400;font-size:14px;color:var(--mut)}
+.card.on,.hero.on{border-color:var(--lock)}
+.lk{padding:4px 9px;font-size:13px;white-space:nowrap}
+.lk[aria-pressed="true"]{background:var(--lock);border-color:var(--lock);color:var(--accink)}
+.spin .v{opacity:.5}
+a.ref{display:inline-block;margin-top:6px;color:var(--acc);font-size:14px}
+section{margin-top:26px}
+h2{font-size:21px;margin:0 0 6px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{padding:5px 11px;font-size:14px;border-radius:99px}
+.chip[aria-pressed="true"]{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.hint{color:var(--mut);font-size:14px;margin:0 0 6px}
+ol,ul.plain{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.wk{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+input[type=number]{width:60px;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.cs,input[type=text],select{font:inherit;font-size:14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 8px;max-width:100%}
+.cs{margin-top:6px;font-size:13px;width:100%}
+.card>div:first-child{min-width:0;flex:1}
+.card .v,.card .ref{overflow-wrap:anywhere}
+.card.wide{grid-column:1/-1}
+.tset{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+summary{cursor:pointer;font-size:21px;font-weight:800;padding:4px 0}
+summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.clock.over{color:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .clock.over{color:#ff8a7a}}
+:root[data-theme="dark"] .clock.over{color:#ff8a7a}
+.finish{background:var(--surf);border:2px solid var(--acc);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.finish textarea{width:100%;min-height:80px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0}
+.finish img{display:block;max-width:100%;max-height:220px;border-radius:8px;margin-top:8px}
+.he{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.hi{width:96px;height:96px;flex:none;border-radius:8px;background:var(--surf);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+.hi img{width:100%;height:100%;object-fit:cover}
+.hb{min-width:0;flex:1}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.ht{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rt{font-weight:800;font-size:22px;line-height:1;color:#9a6b00;white-space:nowrap;border:2px solid currentColor;border-radius:10px;padding:5px 10px}
+.st{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:6px}
+.tk{font-weight:800;font-size:18px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.df{font-weight:700;font-size:14px}
+.df.ov{color:#b3261e}
+.df.un{color:var(--lock)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .df.ov{color:#ff8a7a}}
+:root[data-theme="dark"] .df.ov{color:#ff8a7a}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px}
+.tabs button{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;font-weight:600;margin-bottom:-2px}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--acc);color:var(--acc)}
+.he2{border-top:1px solid var(--line);padding:10px 0}
+.he2>summary{display:flex;gap:12px;font-size:16px;font-weight:400;list-style:none;padding:0}
+.he2>summary::-webkit-details-marker{display:none}
+.he2>summary:hover .nm{text-decoration:underline}
+.hd{padding:8px 0 0 108px;overflow-wrap:anywhere}
+.nm{font-size:17px;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rt{color:#ffd54a}}
+:root[data-theme="dark"] .rt{color:#ffd54a}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;cursor:zoom-out}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:100%}
+.mdprev{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px;margin:8px 0;max-height:260px;overflow:auto}
+input[type=text]{flex:1;min-width:200px}
+.timer{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.timer .k{color:var(--mut);font-size:13px}
+.clock{font-size:clamp(32px,9vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>3D practice roulette</h1>
+<p class="sub">The task rolls first and decides which other wheels apply. Lock anything you want to keep, then reroll the rest.</p>
+
+<div class="tabs" role="tablist"><button role="tab" id="t-roll" aria-selected="true" aria-controls="p-roll">Roulette</button><button role="tab" id="t-hist" aria-selected="false" aria-controls="p-hist">History &amp; Plan</button></div>
+<div id="p-roll" role="tabpanel">
+
+<div class="bar">
+  <button class="go" id="roll">Roll</button>
+  <label><input type="checkbox" id="twist" checked> Include a constraint</label>
+</div>
+
+<div class="timer">
+  <div><div class="k">Timer</div><div class="clock" id="clock">--:--</div><div class="hint" id="tmsg" style="margin:0"></div></div>
+  <div class="bar" style="margin:0"><button class="go" id="start">Start</button><button id="logbtn" hidden>Log without timer</button><button id="stop" hidden>Finish</button></div>
+  <div class="bar" style="margin:0;flex-basis:100%"><label>Finish sound <select id="snd"></select></label><button id="sndtest">Test</button><label>Upload your own <input type="file" id="sndfile" accept="audio/*"></label></div>
+</div>
+
+<div class="finish" id="fin" hidden>
+  <h2>Finish this practice</h2>
+  <div class="hint" id="fsum"></div>
+  <div class="bar" style="margin-top:8px"><label style="flex:1">Name of the work <input type="text" id="fname" placeholder="e.g. Fox spirit bust" style="width:100%"></label></div>
+  <div class="bar" id="fmanual" hidden style="margin-top:8px"><label>How long did it take? (minutes) <input type="number" id="fmin" min="0"></label></div>
+  <pre id="fmd" class="mdprev"></pre>
+  <div class="bar" style="margin-top:10px"><label>Finished work <input type="file" id="fimg" accept="image/*"></label><button id="fpaste">Paste from clipboard</button><span class="hint" id="fhint">You can also press Ctrl+V.</span></div>
+  <img id="fprev" alt="Preview of the finished work" hidden>
+  <label for="frate">How did making this feel? <strong><output id="fval">5</output>/10</strong></label>
+  <div class="hint" style="margin:0">0 is miserable, 10 is loved every minute.</div>
+  <input type="range" id="frate" min="0" max="10" value="5" style="width:100%">
+  <textarea id="fnote" placeholder="Notes for yourself: what went well, what to try next time" aria-label="Notes"></textarea>
+  <div class="bar"><button class="go" id="fsave">Save to history</button><button id="fexp" hidden>Save and export .md</button><button id="fcancel">Keep working</button><button id="fdisc">Discard session</button></div>
+</div>
+
+
+<div id="out" aria-live="polite"></div>
+
+<section>
+  <h2>Focus</h2>
+  <p class="hint">Pick what you want to drill. Rolls and plans only draw from the highlighted options. Leave a group empty to allow everything.</p>
+  <div id="focus"></div>
+</section>
+
+<section>
+  <details><summary>Constraints</summary>
+  <div class="bar" style="margin-top:10px"><input type="text" id="ctext" placeholder="Write your own constraint" aria-label="Custom constraint"><select id="ccat" aria-label="Category"></select><button id="cadd">Add constraint</button></div>
+  <div id="conlist"></div>
+</details>
+</section>
+
+</div>
+<div id="p-hist" role="tabpanel" hidden>
+<section>
+  <h2>Plan</h2>
+  <div class="bar">
+    <label>Weeks <input type="number" id="wks" min="1" max="4" value="1"></label>
+    <label>Sessions per week <input type="number" id="spw" min="1" max="7" value="5"></label>
+    <label>Session length from <input type="number" id="pmin" min="1" value="20"> to <input type="number" id="pmax" min="1" value="60"> minutes</label>
+    <button id="plan">Build plan</button>
+  </div>
+  <div id="planout"></div>
+</section>
+
+<section>
+  <h2>History</h2>
+  <p class="hint">Newest first. Click an entry to see its details.</p>
+  <div id="hist"></div>
+  <div class="bar" style="margin-top:8px"><button id="loadh">Load history</button><input type="file" id="loadf" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple hidden><button id="clr">Clear history</button><span class="hint" id="lmsg"></span></div>
+  <details style="margin-top:8px"><summary style="font-size:16px">Markdown format for Load history</summary>
+<pre class="mdprev"># Fox spirit bust
+
+2026-11-24 18:30
+
+## Roll
+
+- **Task:** Render
+- **Subject:** Character
+- **Style:** Stylized
+- **Genre:** Fantasy
+- **Time limit:** 2 hours
+- **Constraint:** One light only
+- **Composition focus:** Rim lighting
+- **Mood:** Serene
+
+## Time
+
+- **Planned:** 2 hours
+- **Actual:** 2 h 10 min
+
+## How it felt
+
+7 / 10
+
+## Notes
+
+Anything you want to remember.
+
+## Finished work
+
+![Finished work](data:image/png;base64,...)</pre>
+  <p class="hint">The # heading is the name of the work. Add a Task line under Roll so the task is recorded; if it is missing, the heading is used for it. Times accept 2 h 10 min, 45 min, 90 min, 2 hours, 02:10:00 (hours:minutes:seconds), 45:00 (minutes:seconds) or a bare number of minutes. Put several practices in one file by starting each with its own # heading.</p></details>
+</section>
+</div>
+</main>
+<div id="lb" hidden><img id="lbi" alt="Finished work, enlarged"></div>
+
+<script>
+const D={
+ subject:["Character","Creature","Prop","Environment","Vehicle","Architecture","Still life","Plant or organic"],
+ style:["Realistic","Semi-realistic","Stylized","Low-poly","Hand-painted","Anime","Toon / cel-shaded","Clay render","Voxel / blocky"],
+ genre:["Sci-fi","Fantasy","Horror","Cozy","Post-apocalyptic","Steampunk","Cyberpunk","Mythological","Everyday life"],
+ time:["30 minutes","2 hours","A weekend","1 week"],
+ comp:["Strong silhouette","Rule of thirds","Rim lighting","Low-key lighting","Wide lens","Shallow depth of field","Three depth layers","Limited palette","Leading lines"],
+ mood:["Lonely","Whimsical","Ominous","Heroic","Abandoned","Festive","Serene","Chaotic"]
+};
+const LABEL={task:"Task",subject:"Subject",style:"Style",genre:"Genre",time:"Time limit",constraint:"Constraint",comp:"Composition focus",mood:"Mood"};
+const ORDER=["subject","style","genre","time","constraint","comp","mood"];
+const COMMONS="https://commons.wikimedia.org/wiki/Special:RandomInCategory/Featured_pictures_on_Wikimedia_Commons";
+const C=[
+ {t:"Use only a cylinder primitive",c:"mod"},{t:"Use only one primitive type, picked at random: cube, sphere, cone, torus or plane",c:"mod"},
+ {t:"Maximum 5k triangles",c:"mod"},{t:"Modifiers only, no manual vertex edits",c:"mod"},{t:"No subdivision surface",c:"mod"},{t:"Maximum 3 objects",c:"mod"},
+ {t:"Use only 3 sculpt brushes",c:"sculpt"},{t:"Start from a single sphere",c:"sculpt"},{t:"Sculpt without reference, then compare",c:"sculpt"},{t:"Silhouette must read at thumbnail size",c:"sculpt"},
+ {t:"Use colors from a random Wikimedia Commons image",c:"col",ref:1},{t:"One material only",c:"col"},{t:"Grayscale only",c:"col"},{t:"Maximum 3 colors",c:"col"},{t:"Procedural textures only, no image textures",c:"col"},
+ {t:"Match a random Wikimedia Commons image as closely as you can",c:"ref",ref:1},
+ {t:"One light only",c:"light"},{t:"One HDRI and nothing else",c:"light"},{t:"Fixed 50 mm lens",c:"light"},{t:"Render in under 1 minute per frame",c:"light"},
+ {t:"Use only the Noise, Voronoi and Gradient textures",c:"proc"},{t:"No Principled BSDF color inputs wired directly, drive everything from a ramp",c:"proc"}
+];
+const ALLW=["subject","style","genre","time","constraint","comp","mood"];
+const TASKS={
+ "Sculpt only":{w:["subject","style","genre","time","constraint","mood"],c:["sculpt","ref"],xs:["Low-poly","Voxel / blocky"]},
+ "Model only":{w:["subject","style","genre","time","constraint","mood"],c:["mod","ref"]},
+ "Blockout / kitbash":{w:["subject","genre","time","constraint","mood"],c:["mod"]},
+ "Retopology":{w:["subject","style","genre","time","constraint"],c:["mod"],times:["30 minutes","2 hours","A weekend"]},
+ "UV unwrap + paint textures":{w:["subject","style","genre","time","constraint","mood"],c:["col","ref"]},
+ "Procedural material":{w:["subject","style","time","constraint","mood"],c:["proc","col"]},
+ "Render":{w:["subject","style","genre","time","constraint","comp","mood"],c:["light","col","ref"]},
+ "Full pipeline":{w:ALLW,c:["mod","sculpt","col","light","ref"],times:["2 hours","A weekend","1 week"]}
+};
+const SUBJ_FOCUS=D.subject, STYLE_FOCUS=D.style;
+let cur={},locks={},focus={task:[],subject:[],style:[]};
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+focus=load("rr-focus",focus);
+let hist=load("rr-hist",[]);
+
+function pool(k,task){
+ const s=TASKS[task];
+ if(k==="constraint")return allC().filter(x=>s.c.includes(x.c)&&!cons.off.includes(x.t));
+ if(k==="time")return (s.times||D.time).map(t=>t);
+ let a=D[k];
+ if(k==="style"&&s.xs)a=a.filter(x=>!s.xs.includes(x));
+ if(k==="subject"&&focus.subject.length)a=a.filter(x=>focus.subject.includes(x));
+ if(k==="style"&&focus.style.length){const f=a.filter(x=>focus.style.includes(x));if(f.length)a=f}
+ return a;
+}
+function rollOne(prev){
+ const names=Object.keys(TASKS);
+ let tp=focus.task.length?names.filter(n=>focus.task.includes(n)):names;
+ const task=(prev&&locks.task&&prev.task)?prev.task:pick(tp);
+ const r={task};
+ for(const k of ORDER){
+  if(!TASKS[task].w.includes(k)||(k==="constraint"&&!$("twist").checked)){r[k]=null;continue}
+  if(prev&&locks[k]&&prev[k]&&valid(k,prev[k],task))r[k]=prev[k];
+  else r[k]=pick(pool(k,task));
+ }
+ const sq=SUBJQ[r.subject],gq=GENQ[r.genre];
+ r.q=[sq?pick(sq):"",gq?pick(gq):""].join(" ").trim();
+ return r;
+}
+function valid(k,v,task){if(k==="time"&&secsOf(txt(v)))return true;const p=pool(k,task);return p.some(x=>(x.t||x)===(v.t||v))}
+function txt(v){return v&&v.t?v.t:v}
+
+function render(spinning){
+ const out=$("out");
+ let h=`<div class="hero ${locks.task?"on":""} ${spinning?"spin":""}"><div><div class="k">Task</div><div class="v">${cur.task||"Press Roll"}</div>${cur.task?`<div class="hint" style="margin:4px 0 0;max-width:52ch">${DESC[cur.task]||""}</div>`:""}</div>${cur.task?lockBtn("task"):""}</div><div class="grid">`;
+ for(const k of ORDER){
+  if(!cur.task)break;
+  const v=cur[k];
+  if(v==null){h+=`<div class="card skip"><div><div class="k">${LABEL[k]}</div><div class="v">Not used for this task</div></div></div>`;continue}
+  h+=`<div class="card ${k==="constraint"?"wide":""} ${locks[k]?"on":""} ${spinning&&!locks[k]?"spin":""}"><div><div class="k">${LABEL[k]}</div><div class="v">${txt(v)}</div>${k==="constraint"&&!session?conSel():""}${k==="time"&&!session?timeSet():""}${v.ref?`<a class="ref" href="${COMMONS}" target="_blank" rel="noopener">Open a random Commons image (new tab)</a>`:""}</div>${lockBtn(k)}</div>`;
+ }
+ h+="</div>";
+ if(cur.task==="Retopology")h+=skCard();else if(cur.task&&cur.q)h+=`<div class="card" style="margin-top:10px"><div><div class="k">Reference images</div><div class="v">${cur.q}</div><a class="ref" href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${encodeURIComponent(cur.q)}" target="_blank" rel="noopener">Browse Wikimedia Commons results (new tab)</a></div></div>`;
+ out.innerHTML=h;
+ drawTimer();
+ out.querySelectorAll("[data-lk]").forEach(b=>b.onclick=()=>{locks[b.dataset.lk]=!locks[b.dataset.lk];render()});
+ out.querySelectorAll(".tb").forEach(b=>b.onclick=()=>{const w=b.parentElement,n=+w.querySelector(".tn").value;if(!(n>0))return;let u=w.querySelector(".tu").value;if(n===1)u=u.replace(/s$/,"");cur.time=n+" "+u;locks.time=true;render()});
+ out.querySelectorAll(".cs").forEach(s=>s.onchange=()=>{const x=pool("constraint",cur.task)[+s.value];if(s.value!==""&&x){cur.constraint=x;locks.constraint=true;render()}});
+}
+function lockBtn(k){return `<button class="lk" data-lk="${k}" aria-pressed="${!!locks[k]}"${session?" disabled":""}>${locks[k]?"Locked":"Lock"}</button>`}
+
+function doRoll(){
+ if(session)return;
+ msg="";
+ const final=rollOne(cur);
+ let n=0;
+ const t=setInterval(()=>{
+  const tmp=rollOne(cur.task?cur:null);cur={...tmp};
+  for(const k in locks)if(locks[k]&&final[k])cur[k]=final[k];
+  render(true);
+  if(++n>=8){clearInterval(t);cur=final;render();
+   }
+ },70);
+}
+function line(r){return r.task+": "+ORDER.filter(k=>r[k]!=null).map(k=>txt(r[k])).join(", ")}
+function drawHistOld(){
+ $("hist").innerHTML=hist.length?"<ul class='plain'>"+hist.map(x=>`<li>${line(x.r)} <span style="color:var(--mut)">(${x.d})</span></li>`).join("")+"</ul>":"<p class='hint'>No rolls yet.</p>";
+}
+function chips(name,list,key){
+ return `<div class="hint">${name}</div><div class="chips">`+list.map(x=>`<button class="chip" data-g="${key}" data-v="${x}" aria-pressed="${focus[key].includes(x)}">${x}</button>`).join("")+"</div>";
+}
+function drawFocus(){
+ $("focus").innerHTML=chips("Tasks to drill",Object.keys(TASKS),"task")+chips("Subjects",SUBJ_FOCUS,"subject")+chips("Styles",STYLE_FOCUS,"style");
+ $("focus").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+  const a=focus[b.dataset.g],i=a.indexOf(b.dataset.v);
+  i<0?a.push(b.dataset.v):a.splice(i,1);save("rr-focus",focus);drawFocus();
+ });
+}
+function plan(){
+ const w=Math.max(1,Math.min(4,+$("wks").value||1)),s=Math.max(1,Math.min(7,+$("spw").value||1));
+ const names=Object.keys(TASKS);const tp=focus.task.length?names.filter(n=>focus.task.includes(n)):names;
+ let bag=[],h="";
+ for(let i=1;i<=w;i++){
+  h+=`<div class="wk"><strong>Week ${i}</strong><ol>`;
+  for(let j=0;j<s;j++){
+   if(!bag.length)bag=[...tp].sort(()=>Math.random()-.5);
+   const task=bag.pop();const save_=locks;locks={};
+   const old=focus.task;focus.task=[task];const r=rollOne(null);focus.task=old;locks=save_;if(r.time!=null)r.time=planTime();
+   h+=`<li>${line(r)}</li>`;
+  }
+  h+="</ol></div>";
+ }
+ $("planout").innerHTML=h;
+}
+const SECS={"30 minutes":1800,"2 hours":7200,"A weekend":172800,"1 week":604800};
+const SUBJQ={"Character":["portrait costume","person clothing"],"Creature":["animal","wildlife"],"Prop":["antique object","tool"],"Environment":["landscape","scenery"],"Vehicle":["vehicle","machine"],"Architecture":["architecture","building"],"Still life":["still life"],"Plant or organic":["plant","flower"]};
+const GENQ={"Sci-fi":["science fiction","futuristic"],"Fantasy":["fantasy","medieval"],"Horror":["gothic","dark"],"Cozy":["cozy interior","warm"],"Post-apocalyptic":["abandoned ruins","decay"],"Steampunk":["steampunk","brass machinery"],"Cyberpunk":["neon night city"],"Mythological":["mythology","ancient statue"],"Everyday life":["daily life"]};
+let session=load("rr-session",null),tick=null,msg="";
+focus.task=(focus.task||[]).filter(n=>TASKS[n]);
+focus.style=(focus.style||[]).filter(n=>D.style.includes(n));
+if(session&&(!session.r||!TASKS[session.r.task]))session=null;
+let cons=load("rr-cons",{off:[],custom:[]});
+function secsOf(t){if(SECS[t])return SECS[t];const m=/^([\d.]+) (minute|hour|day)s?$/.exec(t||"");return m?Math.round(+m[1]*({minute:60,hour:3600,day:86400})[m[2]]):null}
+function timeSet(){return `<div class="tset"><input type="number" class="tn" min="1" value="20" aria-label="Custom time amount"><select class="tu" aria-label="Time unit"><option>minutes</option><option>hours</option><option>days</option></select><button class="lk tb">Set time</button></div>`}
+const DESC={"Sculpt only":"Sculpt the form from a sphere or blockout. No retopology, UVs or texturing.","Model only":"Build clean geometry with polygon modeling. No texturing or rendering polish.","Blockout / kitbash":"Assemble rough shapes fast to settle proportions and silhouette. No detail pass.","Retopology":"Take a high-poly model, such as a free one from Sketchfab, and rebuild it with clean, low-poly topology.","UV unwrap + paint textures":"Take any existing model (your own, or a free one from Poly Haven or Sketchfab), unwrap its UVs, then paint or bake textures onto it.","Procedural material":"Build a material from nodes only, with no image textures, and test it on the subject.","Render":"Take an existing scene or model and focus on lighting, camera and composition.","Full pipeline":"Take one idea from blockout through sculpt or model, UVs, texture and a final render."};
+const SKS={"Realistic":"realistic","Semi-realistic":"semi-realistic","Stylized":"stylized","Low-poly":"lowpoly","Hand-painted":"handpainted","Anime":"anime","Toon / cel-shaded":"toon","Clay render":"clay","Voxel / blocky":"voxel"};
+const SKG={"Sci-fi":"scifi","Fantasy":"fantasy","Horror":"horror","Cozy":"cozy","Post-apocalyptic":"post-apocalyptic","Steampunk":"steampunk","Cyberpunk":"cyberpunk","Mythological":"mythology","Everyday life":"everyday"};
+const SKJ={"Character":"character","Creature":"creature","Prop":"prop","Environment":"environment","Vehicle":"vehicle","Architecture":"architecture","Still life":"stilllife","Plant or organic":"plant"};
+const CAT={mod:"Modeling",sculpt:"Sculpting",col:"Color and material",ref:"Reference",light:"Lighting and camera",proc:"Procedural"};
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+function allC(){return C.concat(cons.custom)}
+function conSel(){const p=pool("constraint",cur.task);return p.length?`<select class="cs" aria-label="Set constraint manually"><option value="">Set manually…</option>${p.map((x,i)=>`<option value="${i}">${esc(x.t)}</option>`).join("")}</select>`:""}
+function skCard(){
+ const tags=[SKS[cur.style],SKG[cur.genre],SKJ[cur.subject]].filter(Boolean);
+ const u="https://sketchfab.com/search?features=downloadable&type=models&q="+encodeURIComponent(tags.join(" "));
+ return `<div class="card" style="margin-top:10px"><div><div class="k">Reference model on Sketchfab</div><div class="v">${tags.join(", ")}</div><a class="ref" href="${u}" target="_blank" rel="noopener">Search Sketchfab (new tab)</a><div class="hint" style="margin:4px 0 0">Check each model’s license before downloading.</div></div></div>`;
+}
+function drawCons(){
+ if(!$("ccat").options.length)$("ccat").innerHTML=Object.keys(CAT).map(k=>`<option value="${k}">${CAT[k]}</option>`).join("");
+ let h="<p class='hint'>Uncheck any constraint you never want rolled. Your own constraints appear in the category you pick.</p>";
+ for(const c in CAT){
+  const L=allC().filter(x=>x.c===c);if(!L.length)continue;
+  h+=`<div class="hint"><strong>${CAT[c]}</strong></div><ul class="plain" style="list-style:none;padding:0">`+L.map(x=>`<li><label><input type="checkbox" data-t="${esc(x.t)}" ${cons.off.includes(x.t)?"":"checked"}> ${esc(x.t)}</label>${cons.custom.includes(x)?` <button class="chip" data-del="${cons.custom.indexOf(x)}">Remove</button>`:""}</li>`).join("")+"</ul>";
+ }
+ $("conlist").innerHTML=h;
+ $("conlist").querySelectorAll("[data-t]").forEach(b=>b.onchange=()=>{const t=b.dataset.t,i=cons.off.indexOf(t);if(b.checked){if(i>=0)cons.off.splice(i,1)}else if(i<0)cons.off.push(t);save("rr-cons",cons)});
+ $("conlist").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{cons.custom.splice(+b.dataset.del,1);save("rr-cons",cons);drawCons()});
+}
+function fmt(s){s=Math.max(0,Math.ceil(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,"0");return (d?d+"d ":"")+(d||h?p(h)+":":"")+p(m)+":"+p(x)}
+function drawTimer(){
+ const run=!!session;
+ const secs=run?(session.end-Date.now())/1000:(cur.time?secsOf(txt(cur.time)):null);
+ $("clock").textContent=secs==null?"--:--":(secs<0?"-"+fmt(Math.floor(-secs)):fmt(secs));$("clock").classList.toggle("over",run&&secs<0);
+ $("start").disabled=run||!cur.task;
+ $("stop").hidden=!run;$("logbtn").hidden=run||!cur.task;
+ $("roll").disabled=run;$("twist").disabled=run;
+ $("tmsg").textContent=run?(secs<0?"Time is up. The timer keeps counting until you press Finish.":"Session running. Rolling is locked until you press Finish."):(msg||(cur.task?"Press Start to begin the timer for this roll.":"Roll first, then start the timer."));
+}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=660;o.start();o.stop(a.currentTime+0.6)}catch(e){}}
+function step(){if(!session)return;if(!session.alerted&&session.end-Date.now()<=0){session.alerted=true;save("rr-session",session);playSound()}drawTimer()}
+function startSession(){
+ if(session||!cur.task)return;
+ const t=secsOf(txt(cur.time));if(!t)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ session={start:Date.now(),end:Date.now()+t*1000,total:t,r:cur,alerted:false};save("rr-session",session);msg="";
+ tick=setInterval(step,500);render();
+}
+function endSession(done){
+ clearInterval(tick);session=null;save("rr-session",null);
+ msg=done?"Time’s up. Rolling is unlocked.":"Session ended early. Rolling is unlocked.";
+ if(done)beep();render();
+}
+if(session){
+ if(false){session=null;save("rr-session",null);msg="Time’s up. Rolling is unlocked."}
+ else{cur=session.r;tick=setInterval(step,500)}
+}
+let ac=null,pendingBlob=null,fd=null;
+const SNDS=["Chime","Bell","Beep","Fanfare","Soft pluck","Alarm","My file"];
+let sndv=load("rr-snd","Chime");
+function idb(){return new Promise((res,rej)=>{try{const q=indexedDB.open("rr",1);q.onupgradeneeded=()=>q.result.createObjectStore("b");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}})}
+async function putBlob(k,b){try{const d=await idb();return await new Promise(r=>{const t=d.transaction("b","readwrite");t.objectStore("b").put(b,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false);t.onabort=()=>r(false)})}catch(e){return false}}
+async function getBlob(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("b").objectStore("b").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
+async function delBlob(k){try{const d=await idb();d.transaction("b","readwrite").objectStore("b").delete(k)}catch(e){}}
+function nt(c,f,t,d,ty,g){const o=c.createOscillator(),v=c.createGain();o.type=ty||"sine";o.frequency.value=f;o.connect(v);v.connect(c.destination);const s=c.currentTime+t;v.gain.setValueAtTime(g||.25,s);v.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}
+const SYN={
+ "Chime":c=>{nt(c,880,0,.9);nt(c,1175,.18,.9);nt(c,1760,.36,1.2)},
+ "Bell":c=>{nt(c,523,0,1.8);nt(c,1046,0,1.3,"sine",.15);nt(c,1568,0,.8,"sine",.1)},
+ "Beep":c=>{[0,.25,.5].forEach(t=>nt(c,660,t,.15,"square",.12))},
+ "Fanfare":c=>{[523,659,784].forEach((f,i)=>nt(c,f,i*.15,.3,"triangle"));nt(c,1047,.45,.9,"triangle")},
+ "Soft pluck":c=>{nt(c,440,0,.5,"triangle");nt(c,660,.14,.6,"triangle")},
+ "Alarm":c=>{for(let i=0;i<6;i++)nt(c,i%2?660:880,i*.18,.16,"sawtooth",.1)}
+};
+async function playSound(){
+ try{
+  if(sndv==="My file"){const b=await getBlob("sound");if(b){const a=new Audio(URL.createObjectURL(b));await a.play();return}}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  (SYN[sndv]||SYN["Chime"])(ac);
+ }catch(e){}
+}
+$("snd").innerHTML=SNDS.map(s=>`<option${s===sndv?" selected":""}>${s}</option>`).join("");
+$("snd").onchange=()=>{sndv=$("snd").value;save("rr-snd",sndv)};
+$("sndtest").onclick=()=>playSound();
+$("sndfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(await putBlob("sound",f)){sndv="My file";save("rr-snd",sndv);$("snd").value="My file";playSound()}};
+function setImg(b){if(!b||!b.type.startsWith("image/"))return;pendingBlob=b;$("fprev").src=URL.createObjectURL(b);$("fprev").hidden=false;$("fhint").textContent="Image ready."}
+function startOf(){return session.start||session.end-session.total*1000}
+function dif(x){const d=x.actual-x.planned;return Math.abs(d)<30?"right on time":d>0?"over by "+fmtL(d):"under by "+fmtL(-d)}
+function openFinish(){
+ if(!session)return;
+ fd={at:Date.now()};pendingBlob=null;
+ $("fprev").hidden=true;$("fimg").value="";$("fhint").textContent="You can also press Ctrl+V.";$("frate").value=5;$("fval").textContent=5;$("fnote").value="";
+ const a=Math.round((fd.at-startOf())/1000);
+ $("fsum").textContent="Planned "+fmt(session.total)+", actual "+fmt(a)+" ("+dif({actual:a,planned:session.total})+").";
+ $("fin").hidden=false;$("fin").scrollIntoView({block:"center"});
+}
+function closeSession(m){clearInterval(tick);session=null;save("rr-session",null);fd=null;$("fin").hidden=true;msg=m;render()}
+async function saveFin(exp){
+ if(!session||!fd)return;
+ const id=Date.now().toString(36),actual=Math.round((fd.at-startOf())/1000);
+ let img=false,m="Saved to history. Rolling is unlocked.";
+ if(pendingBlob){img=await putBlob("img:"+id,pendingBlob);if(!img)m="Saved, but the image could not be stored in this browser."}
+ hist.unshift({id,d:new Date().toLocaleString(),r:session.r,planned:session.total,actual,rating:+$("frate").value,notes:$("fnote").value.trim(),img});
+ save("rr-hist",hist);closeSession(m);drawHist();if(exp===true)exportMd(hist[0]);
+}
+$("fimg").onchange=e=>setImg(e.target.files[0]);
+$("frate").oninput=()=>{$("fval").textContent=$("frate").value};
+$("fsave").onclick=saveFin;
+$("fcancel").onclick=()=>{fd=null;$("fin").hidden=true};
+$("fdisc").onclick=()=>closeSession("Session discarded. Rolling is unlocked.");
+$("lb").onclick=()=>{$("lb").hidden=true};
+document.addEventListener("paste",e=>{if($("fin").hidden||!e.clipboardData)return;for(const it of e.clipboardData.items){if(it.type.startsWith("image/")){setImg(it.getAsFile());e.preventDefault();break}}});
+$("fpaste").onclick=async()=>{try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith("image/"));if(t){setImg(await it.getType(t));return}}$("fhint").textContent="No image found on the clipboard."}catch(e){$("fhint").textContent="Clipboard access was blocked. Press Ctrl+V instead."}};
+function hline(x){return ORDER.filter(k=>x.r[k]!=null).map(k=>txt(x.r[k])).join(", ")}
+function drawHist(){
+ const el=$("hist");
+ if(!hist.length){el.innerHTML="<p class='hint'>Finish a practice to add it here.</p>";return}
+ el.innerHTML=hist.map((x,i)=>`<div class="he"><div class="hi" data-img="${x.img?x.id:""}">${x.img?"":"<span class='hint'>No image</span>"}</div><div class="hb"><div class="ht"><div><strong>${x.r.task}</strong> <span class="hint">${x.d}</span></div>${x.rating!=null?`<span class="rt" title="Rating">${x.rating}/10</span>`:""}</div><div>${hline(x)}</div>${x.planned!=null?`<div class="hint">Planned ${fmt(x.planned)}, actual ${fmt(x.actual)}, ${dif(x)}.</div>`:""}${x.notes?`<div class="note">${esc(x.notes)}</div>`:""}${dl?`<button class="chip" data-ex="${i}">Export .md</button> `:""}<button class="chip" data-hd="${i}">Delete</button></div></div>`).join("");
+ el.querySelectorAll("[data-img]").forEach(async d=>{if(!d.dataset.img)return;const b=await getBlob("img:"+d.dataset.img);if(b){d.innerHTML='<img alt="Finished work">';const im=d.firstChild;im.src=URL.createObjectURL(b);d.onclick=()=>{$("lbi").src=im.src;$("lb").hidden=false}}});
+ el.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>exportMd(hist[+b.dataset.ex]));
+ el.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{const x=hist.splice(+b.dataset.hd,1)[0];if(x&&x.img)delBlob("img:"+x.id);save("rr-hist",hist);drawHist()});
+}
+let dl=null;
+if(window.claude&&claude.use)claude.use("downloads").then(d=>{dl=d;if(d){$("fexp").hidden=false;drawHist()}}).catch(()=>{});
+function slug(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function toDataUrl(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)})}
+async function mdOf(x){
+ let s="# "+x.r.task+(x.r.subject?": "+x.r.subject:"")+"\n\n"+x.d+"\n\n## Roll\n\n";
+ for(const k of ["task",...ORDER])if(x.r[k]!=null)s+="- **"+LABEL[k]+":** "+txt(x.r[k])+"\n";
+ if(x.planned!=null)s+="\n## Time\n\n- **Planned:** "+fmt(x.planned)+"\n- **Actual:** "+fmt(x.actual)+"\n- **Result:** "+dif(x)+"\n";
+ if(x.rating!=null)s+="\n## How it felt\n\n"+x.rating+" / 10\n";
+ if(x.notes)s+="\n## Notes\n\n"+x.notes+"\n";
+ if(x.img){const b=await getBlob("img:"+x.id);const u=b&&await toDataUrl(b);if(u)s+="\n## Finished work\n\n![Finished work]("+u+")\n"}
+ return s;
+}
+async function exportMd(x){
+ if(!dl||!x)return;
+ try{
+  const t=x.id?new Date(parseInt(x.id,36)):new Date();
+  const name="practice-"+t.toISOString().slice(0,10)+"-"+slug(x.r.task)+(x.r.subject?"-"+slug(x.r.subject):"")+".md";
+  await dl.save({filename:name,data:await mdOf(x)});
+  msg="Markdown file exported.";
+ }catch(e){msg=e&&e.code==="declined"?"Export cancelled.":"The file could not be exported."}
+ drawTimer();
+}
+$("fexp").onclick=()=>saveFin(true);
+function mdText(x){
+ let s="# "+(x.name||x.r.task+(x.r.subject?": "+x.r.subject:""))+"\n\n"+x.d+"\n\n## Roll\n\n";
+ for(const k of ["task",...ORDER])if(x.r[k]!=null)s+="- **"+LABEL[k]+":** "+txt(x.r[k])+"\n";
+ if(x.planned!=null)s+="\n## Time\n\n- **Planned:** "+fmt(x.planned)+"\n- **Actual:** "+fmt(x.actual)+"\n- **Result:** "+dif(x)+"\n";
+ if(x.rating!=null)s+="\n## How it felt\n\n"+x.rating+" / 10\n";
+ if(x.notes)s+="\n## Notes\n\n"+x.notes+"\n";
+ return s;
+}
+async function mdOf(x,blob){let s=mdText(x);const b=blob||(x.img?await getBlob("img:"+x.id):null);const u=b&&await toDataUrl(b);if(u)s+="\n## Finished work\n\n![Finished work]("+u+")\n";return s}
+async function exportMd(x,blob){
+ if(!dl||!x)return;
+ try{
+  const t=x.id?new Date(parseInt(x.id,36)):new Date();
+  const name="practice-"+t.toISOString().slice(0,10)+"-"+slug(x.name||x.r.task)+".md";
+  await dl.save({filename:name,data:await mdOf(x,blob)});
+  msg="Markdown file exported.";
+ }catch(e){msg=e&&e.code==="declined"?"Export cancelled.":"The file could not be exported."}
+ drawTimer();
+}
+function draftEntry(){const a=fd.manual?Math.round((+$("fmin").value||0)*60):Math.round((fd.at-fd.start)/1000);return{id:fd.id,d:fd.d,ts:fd.at,name:$("fname").value.trim(),r:fd.r,planned:fd.total,actual:a,rating:+$("frate").value,notes:$("fnote").value.trim(),img:false}}
+function refreshPrev(){if(!fd)return;$("fmd").textContent=mdText(draftEntry())+(pendingBlob?"\n## Finished work\n\n(image attached)\n":"")}
+function setImg(b){if(!b||!b.type.startsWith("image/"))return;pendingBlob=b;$("fprev").src=URL.createObjectURL(b);$("fprev").hidden=false;$("fhint").textContent="Image ready.";refreshPrev()}
+function openFinish(manual){
+ const live=!!session&&manual!==true;
+ if(!live&&!cur.task)return;
+ const now=Date.now();
+ fd={manual:!live,at:now,id:now.toString(36),d:new Date().toLocaleString(),r:live?session.r:cur,total:live?session.total:(secsOf(txt(cur.time))||0),start:live?startOf():now};
+ pendingBlob=null;
+ $("fprev").hidden=true;$("fimg").value="";$("fhint").textContent="You can also press Ctrl+V.";$("frate").value=5;$("fval").textContent=5;$("fnote").value="";
+ $("fname").value="";$("fmanual").hidden=live;$("fmin").value=live?"":Math.max(1,Math.round(fd.total/60));
+ $("fsum").textContent=live?"The timer stopped when you pressed Finish. Check the summary, then save.":"No timer was running. Enter how long it took, check the summary, then save.";
+ refreshPrev();$("fin").hidden=false;$("fin").scrollIntoView({block:"center"});
+}
+async function saveFin(exp){
+ if(!fd)return;
+ const blob=pendingBlob;let d;
+ try{d=draftEntry();hist.unshift(d);save("rr-hist",hist);closeSession("Saved to history.");drawHist()}
+ catch(e){$("fhint").textContent="Could not save: "+(e&&e.message);return}
+ if(blob){
+  const ok=await Promise.race([putBlob("img:"+d.id,blob),new Promise(r=>setTimeout(()=>r(false),4000))]);
+  if(ok){d.img=true;save("rr-hist",hist);drawHist()}else{msg="Saved, but the image could not be stored in this browser.";drawTimer()}
+ }
+ if(exp===true)exportMd(d,blob);
+}
+$("logbtn").onclick=()=>openFinish(true);
+$("frate").oninput=()=>{$("fval").textContent=$("frate").value;refreshPrev()};
+$("fnote").oninput=refreshPrev;
+$("fname").oninput=refreshPrev;
+function showTab(n){["roll","hist"].forEach(k=>{$("p-"+k).hidden=k!==n;const b=$("t-"+k);b.setAttribute("aria-selected",k===n?"true":"false");b.tabIndex=k===n?0:-1});if(n==="hist")drawHist()}
+$("t-roll").onclick=()=>showTab("roll");
+$("t-hist").onclick=()=>showTab("hist");
+function fmtL(s){s=Math.max(0,Math.round(s));if(s<60)return s+" s";const t=Math.round(s/60),d=Math.floor(t/1440),h=Math.floor(t%1440/60),m=t%60,p=[];if(d)p.push(d+" d");if(h)p.push(h+" h");if(m&&!d)p.push((h?String(m).padStart(2,"0"):m)+" min");return p.join(" ")}
+function mdText(x){
+ let s="# "+(x.name||x.r.task+(x.r.subject?": "+x.r.subject:""))+"\n\n"+x.d+"\n\n## Roll\n\n";
+ for(const k of ["task",...ORDER])if(x.r[k]!=null)s+="- **"+LABEL[k]+":** "+txt(x.r[k])+"\n";
+ if(x.planned!=null)s+="\n## Time\n\n- **Planned:** "+fmtL(x.planned)+"\n- **Actual:** "+fmtL(x.actual)+"\n- **Result:** "+dif(x)+"\n";
+ if(x.rating!=null)s+="\n## How it felt\n\n"+x.rating+" / 10\n";
+ if(x.notes)s+="\n## Notes\n\n"+x.notes+"\n";
+ return s;
+}
+function planTime(){
+ let a=Math.max(1,Math.round(+$("pmin").value||20)),b=Math.max(1,Math.round(+$("pmax").value||60));
+ if(a>b){const t=a;a=b;b=t}
+ const steps=Math.floor((b-a)/5);
+ const n=a+5*Math.floor(Math.random()*(steps+1));
+ return n>=60&&n%60===0?(n/60)+(n===60?" hour":" hours"):n+" minutes";
+}
+const pr=load("rr-prange",{a:20,b:60});$("pmin").value=pr.a;$("pmax").value=pr.b;
+const savePr=()=>save("rr-prange",{a:+$("pmin").value||20,b:+$("pmax").value||60});
+$("pmin").oninput=savePr;$("pmax").oninput=savePr;
+function tsOf(x){if(x.ts)return x.ts;const p=Date.parse(x.d);return isNaN(p)?(parseInt(x.id,36)||0):p}
+function drawHist(){
+ const el=$("hist");
+ if(!hist.length){el.innerHTML="<p class='hint'>Finish a practice to add it here.</p>";return}
+ const view=hist.map((x,i)=>({x,i})).sort((a,b)=>tsOf(b.x)-tsOf(a.x));
+ el.innerHTML=view.map(({x,i})=>{
+  const dd=x.planned!=null?x.actual-x.planned:0;
+  const stats=x.planned!=null?`<div class="st"><span class="tk">Took ${fmtL(x.actual)}</span><span class="hint">of ${fmtL(x.planned)} planned</span><span class="df ${dd>=30?"ov":"un"}">${dif(x)}</span></div>`:"";
+  return `<details class="he2"><summary><div class="hi" data-img="${x.img?x.id:""}">${x.img?"":"<span class='hint'>No image</span>"}</div><div class="hb"><div class="ht"><strong class="nm">${esc(x.name||x.r.task)}</strong>${x.rating!=null?`<span class="rt" title="Rating">${x.rating}/10</span>`:""}</div><div class="hint">${esc(x.d)}</div>${stats}</div></summary><div class="hd"><div>${esc(hline(x))}</div>${x.notes?`<div class="note">${esc(x.notes)}</div>`:""}<div style="margin-top:6px">${dl?`<button class="chip" data-ex="${i}">Export .md</button> `:""}<button class="chip" data-hd="${i}">Delete</button></div></div></details>`;
+ }).join("");
+ el.querySelectorAll("[data-img]").forEach(async d=>{if(!d.dataset.img)return;const b=await getBlob("img:"+d.dataset.img);if(b){d.innerHTML='<img alt="Finished work">';const im=d.firstChild;im.src=URL.createObjectURL(b);d.onclick=ev=>{ev.preventDefault();ev.stopPropagation();$("lbi").src=im.src;$("lb").hidden=false}}});
+ el.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>exportMd(hist[+b.dataset.ex]));
+ el.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{const x=hist.splice(+b.dataset.hd,1)[0];if(x&&x.img)delBlob("img:"+x.id);save("rr-hist",hist);drawHist()});
+}
+function drawHistV2(){
+ const el=$("hist");
+ if(false){el.innerHTML="<p class='hint'>Finish a practice to add it here.</p>";return}
+ el.innerHTML=hist.map((x,i)=>`<details class="he2"><summary><div class="hi" data-img="${x.img?x.id:""}">${x.img?"":"<span class='hint'>No image</span>"}</div><div class="hb"><div class="ht"><strong class="nm">${esc(x.name||x.r.task)}</strong>${x.rating!=null?`<span class="rt" title="Rating">${x.rating}/10</span>`:""}</div><div class="hint">${esc(x.d)}</div></div></summary><div class="hd"><div>${esc(hline(x))}</div>${x.planned!=null?`<div class="hint">Planned ${fmt(x.planned)}, actual ${fmt(x.actual)}, ${dif(x)}.</div>`:""}${x.notes?`<div class="note">${esc(x.notes)}</div>`:""}<div style="margin-top:6px">${dl?`<button class="chip" data-ex="${i}">Export .md</button> `:""}<button class="chip" data-hd="${i}">Delete</button></div></div></details>`).join("");
+ el.querySelectorAll("[data-img]").forEach(async d=>{if(!d.dataset.img)return;const b=await getBlob("img:"+d.dataset.img);if(b){d.innerHTML='<img alt="Finished work">';const im=d.firstChild;im.src=URL.createObjectURL(b);d.onclick=ev=>{ev.preventDefault();ev.stopPropagation();$("lbi").src=im.src;$("lb").hidden=false}}});
+ el.querySelectorAll("[data-ex]").forEach(b=>b.onclick=()=>exportMd(hist[+b.dataset.ex]));
+ el.querySelectorAll("[data-hd]").forEach(b=>b.onclick=()=>{const x=hist.splice(+b.dataset.hd,1)[0];if(x&&x.img)delBlob("img:"+x.id);save("rr-hist",hist);drawHist()});
+}
+$("fmin").oninput=refreshPrev;
+function parseDur(s){
+ s=String(s==null?"":s).trim().toLowerCase();if(!s)return null;
+ let m=/^(?:(\d+)\s*d\s*)?(\d+):(\d{2})(?::(\d{2}))?$/.exec(s);
+ if(m){const d=+(m[1]||0),a=+m[2],b=+m[3],c=m[4];return Math.round(d*86400+(c!==undefined?a*3600+b*60+ +c:a*60+b))}
+ const toks=[...s.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/g)];
+ if(toks.length>1&&toks.map(t=>t[0]).join("").replace(/\s+/g,"")===s.replace(/\s+/g,"")){let tot=0;for(const t of toks){const u=t[2];tot+=+t[1]*(/^s/.test(u)?1:/^h/.test(u)?3600:/^d/.test(u)?86400:60)}return Math.round(tot)}
+ m=/^([\d.]+)\s*([a-z]*)$/.exec(s);if(!m)return null;
+ const n=+m[1],u=m[2]||"m",f=/^s/.test(u)?1:/^h/.test(u)?3600:/^d/.test(u)?86400:60;
+ return isFinite(n)?Math.round(n*f):null;
+}
+const REV={};for(const k in LABEL)REV[LABEL[k].toLowerCase()]=k;
+function parseMd(all){
+ const out=[];
+ for(const p of all.replace(/\r/g,"").split(/^# /m).slice(1)){
+  const lines=p.split("\n"),head=lines.shift().trim();
+  const e={name:head,r:{},d:null,planned:null,actual:null,rating:null,notes:"",img:null};
+  let sec="";const notes=[];
+  for(const raw of lines){
+   const ln=raw.trim(),h=/^##\s+(.*)$/.exec(ln);
+   if(h){sec=h[1].toLowerCase();continue}
+   if(sec==="notes"){notes.push(raw);continue}
+   const im=/!\[[^\]]*\]\((data:image\/[^)]+)\)/.exec(ln);
+   if(im){e.img=im[1];continue}
+   if(!ln)continue;
+   if(sec.indexOf("felt")===0||sec.indexOf("rating")===0){const m=/(\d+(?:\.\d+)?)/.exec(ln);if(m&&e.rating==null)e.rating=Math.max(0,Math.min(10,+m[1]));continue}
+   const kv=/^(?:[-*]\s+)?\*{0,2}([A-Za-z ]+?):\*{0,2}\s*(.*)$/.exec(ln);
+   if(kv){
+    const k=kv[1].trim().toLowerCase(),v=kv[2].trim();
+    if(REV[k]&&v)e.r[REV[k]]=v;
+    else if(k==="planned")e.planned=parseDur(v);
+    else if(k==="actual")e.actual=parseDur(v);
+    else if(k==="date"&&v)e.d=v;
+    continue;
+   }
+   if(sec===""&&!e.d)e.d=ln;
+  }
+  if(!e.r.task){const i=head.indexOf(":");e.r.task=(i<0?head:head.slice(0,i)).trim();if(i>=0&&!e.r.subject)e.r.subject=head.slice(i+1).trim()}
+  e.notes=notes.join("\n").trim();
+  if(e.planned==null&&e.r.time)e.planned=secsOf(e.r.time)||parseDur(e.r.time);
+  if(e.actual==null&&e.planned!=null)e.actual=e.planned;
+  if(e.planned==null&&e.actual!=null)e.planned=e.actual;
+  e.d=e.d||new Date().toLocaleString();
+  out.push(e);
+ }
+ return out;
+}
+function dataToBlob(u){try{const i=u.indexOf(","),bin=atob(u.slice(i+1)),a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type:u.slice(5,i).split(";")[0]})}catch(x){return null}}
+$("loadh").onclick=()=>$("loadf").click();
+$("loadf").onchange=async ev=>{
+ const files=[...ev.target.files],news=[];let skipped=0,bad=0,imgFail=0,n=0;
+ for(const f of files){
+  let t;try{t=await f.text()}catch(x){bad++;continue}
+  const parsed=parseMd(t);if(!parsed.length)bad++;
+  for(const p of parsed){
+   if(!p.r.task){bad++;continue}
+   const key=x=>x.d+"|"+x.r.task+"|"+x.actual;
+   if(hist.concat(news).some(h=>key(h)===key(p))){skipped++;continue}
+   const id=(Date.now()+n++).toString(36);
+   const ent={id,d:p.d,ts:Date.parse(p.d)||Date.now(),name:p.name,r:p.r,planned:p.planned,actual:p.actual,rating:p.rating,notes:p.notes,img:false};
+   if(p.img){const b=dataToBlob(p.img);if(b&&await Promise.race([putBlob("img:"+id,b),new Promise(r=>setTimeout(()=>r(false),4000))]))ent.img=true;else imgFail++}
+   news.push(ent);
+  }
+ }
+ hist=news.concat(hist);save("rr-hist",hist);drawHist();
+ $("lmsg").textContent="Loaded "+news.length+" practice"+(news.length===1?"":"s")+(skipped?", skipped "+skipped+" already in history":"")+(bad?", "+bad+" could not be read (each practice needs a # heading)":"")+(imgFail?", "+imgFail+" image(s) could not be stored":"")+".";
+ ev.target.value="";
+};
+$("start").onclick=startSession;
+$("stop").onclick=openFinish;
+$("roll").onclick=doRoll;
+$("plan").onclick=plan;
+let clrArm=false;
+$("clr").onclick=()=>{if(!clrArm){clrArm=true;$("clr").textContent="Click again to delete all, including images";setTimeout(()=>{clrArm=false;$("clr").textContent="Clear history"},4000);return}hist.forEach(x=>x.img&&delBlob("img:"+x.id));hist=[];save("rr-hist",hist);clrArm=false;$("clr").textContent="Clear history";drawHist()};
+$("cadd").onclick=()=>{const t=$("ctext").value.trim();if(!t)return;cons.custom.push({t,c:$("ccat").value});save("rr-cons",cons);$("ctext").value="";drawCons()};
+drawFocus();drawCons();drawHist();render();
+</script>
+</body>
+</html>
